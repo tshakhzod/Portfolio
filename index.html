@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tojiboyev Shakhzod | Full-Stack Developer</title>
+    <style>
+        :root {
+            --bg-color: #0b0b0d;
+            --text-color: #ffffff;
+            --accent-color: #3b82f6; 
+            --gray-text: #8e8e93;
+            --font-main: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Interactive Space Background */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+        }
+
+        /* Header Navigation */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 30px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .logo:hover { color: var(--accent-color); }
+
+        .menu-btn {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .menu-btn span {
+            display: block;
+            width: 25px;
+            height: 2px;
+            background-color: var(--text-color);
+            transition: transform 0.3s, cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Fullscreen Menu Overlay */
+        .nav-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 11, 13, 0.97);
+            backdrop-filter: blur(15px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .nav-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .nav-links {
+            list-style: none;
+            text-align: center;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .nav-links li {
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .nav-links a {
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 700;
+            letter-spacing: 4px;
+            display: inline-block;
+            transition: transform 0.3s, color 0.3s;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .nav-overlay.active .nav-links a {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .nav-overlay.active .nav-links li:nth-child(1) a { transition: all 0.4s ease 0.1s; }
+        .nav-overlay.active .nav-links li:nth-child(2) a { transition: all 0.4s ease 0.2s; }
+        .nav-overlay.active .nav-links li:nth-child(3) a { transition: all 0.4s ease 0.3s; }
+        .nav-overlay.active .nav-links li:nth-child(4) a { transition: all 0.4s ease 0.4s; }
+        .nav-overlay.active .nav-links li:nth-child(5) a { transition: all 0.4s ease 0.5s; }
+
+        .nav-links a:hover {
+            color: var(--accent-color);
+            transform: skewX(-10px);
+        }
+
+        .menu-btn.active span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+        .menu-btn.active span:nth-child(2) { opacity: 0; }
+        .menu-btn.active span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+        /* Sections Baseline */
+        section {
+            width: 100%;
+            min-height: 100vh;
+            display: none;
+            padding: 120px 50px 60px 50px;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            box-sizing: border-box;
+        }
+
+        section.active-section {
+            display: flex;
+            position: relative;
+            animation: fadeIn 0.8s forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* HOME */
+        .home-content {
+            text-align: center;
+            max-width: 1000px;
+        }
+
+        .home-content h1 {
+            font-size: 3.2rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .home-content h2 {
+            font-size: 1.6rem;
+            color: var(--gray-text);
+            font-weight: 300;
+            margin-bottom: 30px;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-size: 1rem;
+            color: var(--text-color);
+            text-decoration: none;
+            border-bottom: 1px dashed var(--text-color);
+            padding-bottom: 5px;
+            transition: color 0.3s, border-color 0.3s;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        /* PORTFOLIO / SKILLS */
+        .portfolio-container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .portfolio-container h2 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            width: 100%;
+        }
+
+        /* Responsive grid item expansions */
+        @media (min-width: 992px) {
+            .grid .card.large-card {
+                grid-column: span 2;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 6px;
+            transition: transform 0.3s, background 0.3s, border-color 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--accent-color);
+        }
+
+        .card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+
+        .card p {
+            color: var(--gray-text);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* Project Galleries */
+        .project-gallery {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        /* Custom 4-column layout layout for Elvizit inside card */
+        .elvizit-gallery {
+            grid-template-columns: repeat(4, 1fr) !important;
+        }
+
+        .project-img-wrapper {
+            aspect-ratio: 9 / 16;
+            overflow: hidden;
+            border-radius: 4px;
+            background: #000;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .project-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .project-img-wrapper:hover img {
+            transform: scale(1.1);
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .tags span {
+            font-size: 0.7rem;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-color);
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        /* CERTIFICATES SECTION */
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            width: 100%;
+        }
+
+        .cert-card {
+            border-left: 2px solid var(--accent-color);
+            background: rgba(255, 255, 255, 0.01);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: background 0.3s;
+        }
+
+        .cert-card:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .cert-img-wrapper {
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .cert-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.5s ease;
+        }
+
+        .cert-card:hover .cert-img-wrapper img {
+            transform: scale(1.05);
+        }
+
+        .cert-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+
+        .cert-card .issuer {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .cert-card p {
+            font-size: 0.85rem;
+            color: var(--gray-text);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .cert-card .date {
+            font-size: 0.75rem;
+            color: #fff;
+            opacity: 0.6;
+        }
+
+        .cert-card status {
+            display: block;
+            font-size: 0.75rem;
+            margin-top: 10px;
+            color: #10b981; 
+        }
+
+        .cert-card status.process { color: #f59e0b; }
+
+        /* ABOUT SECTION */
+        .about-container {
+            max-width: 900px;
+            text-align: left;
+            width: 100%;
+        }
+
+        .about-container h2 {
+            font-size: 2.5rem;
+            margin-bottom: 25px;
+            letter-spacing: 3px;
+        }
+
+        .about-container p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--gray-text);
+            margin-bottom: 15px;
+        }
+
+        /* TERMINAL BOX */
+        .console-box {
+            background: #000;
+            border: 1px solid #222;
+            padding: 20px;
+            margin-top: 30px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #00ff00;
+            border-radius: 4px;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+
+        /* CONTACTS */
+        .contacts-container {
+            text-align: center;
+            width: 100%;
+        }
+
+        .contacts-container h2 {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            letter-spacing: 3px;
+        }
+
+        .contact-links {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            font-size: 1.3rem;
+        }
+
+        .contact-links a {
+            color: var(--text-color);
+            text-decoration: none;
+            transition: color 0.3s;
+            word-break: break-all;
+            padding: 0 10px;
+        }
+
+        .contact-links a:hover { color: var(--accent-color); }
+
+        .contact-trigger {
+            display: inline-block;
+            margin-top: 35px;
+            font-size: 1.1rem;
+        }
+
+        .contact-terminal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.88);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .contact-terminal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .contact-terminal-window {
+            width: 100%;
+            max-width: 720px;
+            background: #0a0a0c;
+            border: 1px solid #2a2a2e;
+            border-radius: 8px;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            transform: translateY(16px) scale(0.98);
+            transition: transform 0.35s ease;
+        }
+
+        .contact-terminal-overlay.active .contact-terminal-window {
+            transform: translateY(0) scale(1);
+        }
+
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: #141416;
+            border-bottom: 1px solid #2a2a2e;
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .terminal-dot.red { background: #ff5f57; cursor: pointer; }
+        .terminal-dot.yellow { background: #febc2e; }
+        .terminal-dot.green { background: #28c840; }
+
+        .terminal-title {
+            flex: 1;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--gray-text);
+            letter-spacing: 1px;
+        }
+
+        .terminal-body {
+            padding: 20px;
+            min-height: 320px;
+            max-height: 60vh;
+            overflow-y: auto;
+            font-family: var(--font-main);
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: #00ff41;
+            user-select: text;
+        }
+
+        .terminal-line {
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .terminal-line.system { color: var(--gray-text); }
+        .terminal-line.prompt { color: #fff; }
+        .terminal-line.input-echo { color: #7dd3fc; }
+        .terminal-line.success { color: #28c840; }
+        .terminal-line.error { color: #ff5f57; }
+        .terminal-line.hint { color: #8e8e93; font-size: 0.8rem; }
+
+        .terminal-input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .terminal-prompt-label {
+            color: #fff;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .terminal-input-row input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #7dd3fc;
+            font-family: inherit;
+            font-size: inherit;
+            caret-color: #00ff41;
+            user-select: text;
+        }
+
+        .terminal-input-row input:disabled {
+            opacity: 0.5;
+        }
+
+        .terminal-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 1em;
+            background: #00ff41;
+            animation: blink 1s step-end infinite;
+            vertical-align: text-bottom;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Global Media Queries */
+        @media (max-width: 992px) {
+            section { padding: 100px 30px 60px 30px; }
+            header { padding: 30px; }
+            .project-gallery { grid-template-columns: repeat(3, 1fr); }
+            .elvizit-gallery { grid-template-columns: repeat(2, 1fr) !important; }
+        }
+
+        @media (max-width: 768px) {
+            section { padding: 90px 20px 50px 20px; }
+            header { padding: 20px; }
+            .logo { font-size: 1.2rem; }
+            .home-content h1 { font-size: 2.2rem; }
+            .home-content h2 { font-size: 1.2rem; }
+            .nav-links a { font-size: 1.8rem; }
+            .portfolio-container h2, .about-container h2, .contacts-container h2 { font-size: 2rem; }
+            .project-gallery { grid-template-columns: repeat(2, 1fr); }
+            .contact-links { font-size: 1.1rem; }
+        }
+
+        @media (max-width: 480px) {
+            .home-content h1 { font-size: 1.8rem; letter-spacing: 2px; }
+            .btn-container { flex-direction: column; gap: 10px; align-items: center; }
+            .grid { grid-template-columns: 1fr; }
+            .cert-grid { grid-template-columns: 1fr; }
+            .nav-links a { font-size: 1.5rem; }
+            .project-gallery { grid-template-columns: repeat(2, 1fr); }
+            .elvizit-gallery { grid-template-columns: 1fr !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="spaceCanvas"></canvas>
+
+    <div class="wrapper">
+        <header>
+            <div class="logo" onclick="navigateTo('home')">SHAKHZOD.T</div>
+            <div class="menu-btn" id="menuBtn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </header>
+
+        <nav class="nav-overlay" id="navOverlay">
+            <ul class="nav-links">
+                <li><a href="#" onclick="navigateTo('home')">01 . Home</a></li>
+                <li><a href="#" onclick="navigateTo('portfolio')">02 . Projects</a></li>
+                <li><a href="#" onclick="navigateTo('certificates')">03 . Certificates</a></li>
+                <li><a href="#" onclick="navigateTo('about')">04 . About</a></li>
+                <li><a href="#" onclick="navigateTo('contacts')">05 . Contacts</a></li>
+            </ul>
+        </nav>
+
+        <section id="home" class="active-section">
+            <div class="home-content">
+                <h1>TOJIBOYEV SHAKHZOD</h1>
+                <h2>MOBILE & WEB FULL-STACK DEVELOPER</h2>
+                <div class="btn-container">
+                    <span class="btn" onclick="navigateTo('portfolio')">→ View Engineering Stack</span>
+                    <span class="btn" onclick="navigateTo('certificates')">→ View Qualifications</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="portfolio">
+            <div class="portfolio-container">
+                <h2>PROJECTS & TECH</h2>
+                <div class="grid">
+                    
+                    <div class="card large-card">
+                        <div>
+                            <h3>MoneyPro App</h3>
+                            <p>An intelligent mobile bookkeeper system engineered to seamlessly monitor and log financial streams. Users input dynamic expense and income pipelines to instantly compute real-time Profit and Loss (P&L) statements, absolute margins, and comprehensive automated data diagrams.</p>
+                            
+                            <div class="project-gallery">
+                                <div class="project-img-wrapper">
+                                    <img src="https://github.com/user-attachments/assets/7e4eaa99-8b8b-45e7-ad70-8eec946588a8" alt="MoneyPro interface screenshot 1">
+                                </div>
+                                <div class="project-img-wrapper">
+                                    <img src="https://github.com/user-attachments/assets/5dd4ed7c-2883-40e3-a54e-921eea93ef0a" alt="MoneyPro interface screenshot 2">
+                                </div>
+                                <div class="project-img-wrapper">
+                                    <img src="https://github.com/user-attachments/assets/da9e205f-44a7-41c8-8431-d6099c813134" alt="MoneyPro interface screenshot 3">
+                                </div>
+                                <div class="project-img-wrapper">
+                                    <img src="https://github.com/user-attachments/assets/1ee95473-efc9-4d17-b15a-386d58d2f536" alt="MoneyPro interface screenshot 4">
+                                </div>
+                                <div class="project-img-wrapper">
+                                    <img src="https://github.com/user-attachments/assets/afae7dd9-e51d-487b-b994-f3e3369e7f6e" alt="MoneyPro interface screenshot 5">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tags">
+                            <span>React Native</span><span>Full-Stack Finance</span><span>P&L Analytics</span><span>Charts Architecture</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div>
+                            <h3>Elvizit | NFC Smart Business Cards</h3>
+                            <p>Elvizit is a next-generation hardware-software ecosystem that transforms traditional physical networking into instant digital data transfer. By engineering high-frequency contactless cards, Elvizit eliminates the need for paper business cards, enabling users to share comprehensive profiles, configurations, and portfolios with a single tap.</p>
+                            
+                            <div class="project-gallery elvizit-gallery">
+                                <div class="project-img-wrapper">
+                                    <img src="https://i.ibb.co/m5cqYCj2/image.png" alt="Elvizit interface screenshot 1">
+                                </div>
+                                <div class="project-img-wrapper">
+                                    <img src="https://i.ibb.co/zHPMD3N6/image.png" alt="Elvizit interface screenshot 2">
+                                </div>
+                                <div class="project-img-wrapper">
+                                    <img src="https://i.ibb.co/YTNtQMLH/image.png" alt="Elvizit interface screenshot 3">
+                                </div>
+                                <div class="project-img-wrapper">
+                                    <img src="https://i.ibb.co/4Z8P9HkM/image.png" alt="Elvizit interface screenshot 4">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tags">
+                            <span>HTML</span><span>JavaScript</span><span>CSS</span><span>NFC Tech</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div>
+                            <h3>Reverse RDP System</h3>
+                            <p>Remote desktop access architecture with optimized pipelines for secure, real-time data streaming and custom deep networking setups.</p>
+                        </div>
+                        <div class="tags">
+                            <span>Python</span><span>Django</span><span>Networking</span>
+                        </div>
+                    </div>
+                                        
+                    <div class="card">
+                        <div>
+                            <h3>EasyGrade App</h3>
+                            <p>Mobile application ecosystem for educational workflow optimization. Features custom interactive navigation architectures and widgets.</p>
+                        </div>
+                        <div class="tags">
+                            <span>React Native</span><span>JavaScript</span><span>Mobile UX</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section id="certificates">
+            <div class="portfolio-container">
+                <h2>QUALIFICATIONS</h2>
+                <div class="cert-grid">
+                    <div class="cert-card">
+                        <div>
+                            <div class="cert-img-wrapper">
+                                <img src="https://elvizit.github.io/CEO/1.png" alt="C++ Essentials 1 Certificate">
+                            </div>
+                            <span class="issuer">Cisco Networking Academy</span>
+                            <h3>C++ Essentials 1</h3>
+                            <p>Comprehensive study of C++ syntax, memory management, and object-oriented programming.</p>
+                        </div>
+                        <div>
+                            <span class="date">Completed: May 01, 2026</span>
+                            <status>// Verified</status>
+                        </div>
+                    </div>
+                    <div class="cert-card">
+                        <div>
+                            <div class="cert-img-wrapper">
+                                <img src="https://elvizit.github.io/CEO/2.png" alt="Backend Development Certificate">
+                            </div>
+                            <span class="issuer">Mars IT School</span>
+                            <h3>Backend Development</h3>
+                            <p>Certified completion of professional backend engineering, focused on server-side logic and database integration.</p>
+                        </div>
+                        <div>
+                            <span class="date">Completed: July 06, 2025</span>
+                            <status>// Verified</status>
+                        </div>
+                    </div>
+                    <div class="cert-card">
+                        <div>
+                            <div class="cert-img-wrapper">
+                                <img src="https://elvizit.github.io/CEO/3.png" alt="Front-end Development Certificate">
+                            </div>
+                            <span class="issuer">IT-Academy</span>
+                            <h3>Front-end Development</h3>
+                            <p>Successfully completed advanced frontend engineering course with a focus on modern web standards.</p>
+                        </div>
+                        <div>
+                            <status>// Grade: A (Verified)</status>
+                        </div>
+                    </div>
+                    <div class="cert-card">
+                        <div>
+                            <div class="cert-img-wrapper">
+                                <img src="https://elvizit.github.io/CEO/4.png" alt="Computer Hardware Basics Certificate">
+                            </div>
+                            <span class="issuer">Cisco Networking Academy</span>
+                            <h3>Computer Hardware Basics</h3>
+                            <p>Fundamental engineering of computer hardware systems and troubleshooting architectures.</p>
+                        </div>
+                        <div>
+                            <span class="date">Completed: Dec 16, 2025</span>
+                            <status>// Verified</status>
+                        </div>
+                    </div>
+                    <div class="cert-card">
+                        <div>
+                            <div style="height: 180px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.01); border: 1px dashed rgba(255,255,255,0.1); border-radius: 4px; margin-bottom: 15px; font-size: 0.8rem; color: var(--gray-text);">
+                                [ Certificate Image Pending ]
+                            </div>
+                            <span class="issuer">International English System</span>
+                            <h3>IELTS Academic</h3>
+                            <p>English language proficiency for international professional communication and core documentation targets.</p>
+                        </div>
+                        <div>
+                            <status class="process">// In Progress (Target: Band 6.0)</status>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about">
+            <div class="about-container">
+                <h2>SYSTEM_OVERVIEW</h2>
+                <p>I am a software engineer focused on building robust full-stack applications. I bridge the gap between complex Django backend logic and fluid React Native user interfaces.</p>
+                <p>My engineering philosophy emphasizes clean modular code, performance-driven architecture, and modern UX standards. I am currently scaling my tech stack and preparing for international certification.</p>
+                
+                <div class="console-box">
+                    <span style="color: #fff;">shakhzod@dev_core:~$</span> run diagnostic_check<br>
+                    <span style="color: #8e8e93;">[INFO] Stack: Django, React Native, C++, Python... Active</span><br>
+                    <span style="color: #8e8e93;">[INFO] Certificates: Cisco/MarsIT/IT-Academy... Loaded</span><br>
+                    <span style="color: #3b82f6;">[STATUS] EasyGrade Core v1.0.6 — Build: Success</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="contacts">
+            <div class="contacts-container">
+                <h2>CONNECT</h2>
+                <div class="contact-links">
+                    <a href="mailto:tojiboevshakhzod@gmail.com">EMAIL: tojiboevshakhzod@gmail.com</a>
+                    <a href="https://t.me/PCshakhzod" target="_blank">TELEGRAM: @PCshakhzod</a>
+                    <a href="tel:+998994880229">PHONE: +998 (99) 488-02-29</a>
+                </div>
+                <span class="btn contact-trigger" onclick="openContactTerminal()">→ Contact with me</span>
+            </div>
+        </section>
+    </div>
+
+    <div id="contactTerminal" class="contact-terminal-overlay" aria-hidden="true">
+        <div class="contact-terminal-window" role="dialog" aria-labelledby="terminalTitle">
+            <div class="terminal-header">
+                <span class="terminal-dot red" onclick="closeContactTerminal()" title="Закрыть"></span>
+                <span class="terminal-dot yellow"></span>
+                <span class="terminal-dot green"></span>
+                <span class="terminal-title" id="terminalTitle">shakhzod@portfolio — contact.sh</span>
+            </div>
+            <div class="terminal-body" id="terminalBody">
+                <div id="terminalOutput"></div>
+                <form id="terminalForm" class="terminal-input-row" autocomplete="off">
+                    <span class="terminal-prompt-label" id="terminalPrompt">guest@portfolio:~$</span>
+                    <input type="text" id="terminalInput" spellcheck="false" />
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Menu Toggle
+        const menuBtn = document.getElementById('menuBtn');
+        const navOverlay = document.getElementById('navOverlay');
+
+        menuBtn.addEventListener('click', () => {
+            menuBtn.classList.toggle('active');
+            navOverlay.classList.toggle('active');
+        });
+
+        function navigateTo(sectionId) {
+            menuBtn.classList.remove('active');
+            navOverlay.classList.remove('active');
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active-section'));
+            document.getElementById(sectionId).classList.add('active-section');
+            window.scrollTo(0, 0); 
+            
+            // Отправляем лог о переходе на конкретную вкладку
+            sendLogsToTelegram(`Tab Viewed: ${sectionId.toUpperCase()}`);
+        }
+
+        // Space Canvas Animation
+        const canvas = document.getElementById('spaceCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const mouse = { x: null, y: null, radius: 130 };
+
+        window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+        window.addEventListener('resize', init);
+
+        class Particle {
+            constructor() { this.init(); }
+            init() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.baseX = this.x;
+                this.baseY = this.y;
+                this.size = Math.random() * 2 + 1;
+                this.density = (Math.random() * 25) + 1;
+                this.color = `rgba(255,255,255,${Math.random() * 0.4 + 0.2})`;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            update() {
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let dist = Math.hypot(dx, dy);
+                if (dist < mouse.radius) {
+                    let force = (mouse.radius - dist) / mouse.radius;
+                    this.x -= (dx / dist) * force * this.density;
+                    this.y -= (dy / dist) * force * this.density;
+                } else {
+                    this.x -= (this.x - this.baseX) / 15;
+                    this.y -= (this.y - this.baseY) / 15;
+                }
+            }
+        }
+
+        function init() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = Array.from({length: 80}, () => new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+
+        init();
+        animate();
+
+        // --- ТЕЛЕГРАМ ЛОГГЕР (токены только на сервере в .env) ---
+        async function sendLogsToTelegram(actionType = "INITIAL_LOAD") {
+            const basePayload = {
+                actionType,
+                userAgent: navigator.userAgent,
+                language: navigator.language || navigator.userLanguage,
+                screenWidth: window.screen.width,
+                screenHeight: window.screen.height,
+            };
+
+            try {
+                const ipResponse = await fetch('https://ipapi.co/json/');
+                const ipData = await ipResponse.json();
+
+                await fetch('/api/telemetry', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        ...basePayload,
+                        geoBlocked: false,
+                        ip: ipData.ip || 'Unknown',
+                        country: ipData.country_name || 'Unknown',
+                        city: ipData.city || 'Unknown',
+                        org: ipData.org || 'Unknown',
+                    }),
+                });
+            } catch {
+                try {
+                    await fetch('/api/telemetry', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ ...basePayload, geoBlocked: true }),
+                    });
+                } catch {
+                    console.log('Telemetry failed.');
+                }
+            }
+        }
+
+        // --- CONTACT CLI ---
+        const contactTerminal = document.getElementById('contactTerminal');
+        const terminalOutput = document.getElementById('terminalOutput');
+        const terminalBody = document.getElementById('terminalBody');
+        const terminalForm = document.getElementById('terminalForm');
+        const terminalInput = document.getElementById('terminalInput');
+        const terminalPrompt = document.getElementById('terminalPrompt');
+
+        const contactSteps = [
+            {
+                label: 'ФИО:',
+                key: 'fullName',
+                validate: (v) => v.trim().length >= 2,
+                error: '[ERROR] Введите ФИО (минимум 2 символа).',
+            },
+            {
+                label: 'Номер телефона:',
+                key: 'phone',
+                validate: (v) => v.replace(/\D/g, '').length >= 7,
+                error: '[ERROR] Введите корректный номер телефона.',
+            },
+            {
+                label: 'Ваш вопрос?',
+                key: 'question',
+                validate: (v) => v.trim().length >= 5,
+                error: '[ERROR] Опишите вопрос (минимум 5 символов).',
+            },
+        ];
+
+        let contactFormData = {};
+        let contactStepIndex = 0;
+        let contactSessionActive = false;
+
+        function appendTerminalLine(text, className = '') {
+            const line = document.createElement('div');
+            line.className = className ? `terminal-line ${className}` : 'terminal-line';
+            line.textContent = text;
+            terminalOutput.appendChild(line);
+            terminalBody.scrollTop = terminalBody.scrollHeight;
+        }
+
+        function setTerminalPrompt(text) {
+            terminalPrompt.textContent = text;
+        }
+
+        function resetContactTerminal() {
+            terminalOutput.innerHTML = '';
+            contactFormData = {};
+            contactStepIndex = 0;
+            contactSessionActive = true;
+            terminalInput.disabled = false;
+            terminalInput.value = '';
+            setTerminalPrompt('guest@portfolio:~$');
+
+            appendTerminalLine('[SYSTEM] Initializing contact protocol...', 'system');
+            appendTerminalLine('[SYSTEM] Secure channel established.', 'system');
+            appendTerminalLine('[INFO] Заполните форму. Для выхода введите: exit', 'hint');
+            appendTerminalLine('./contact.sh --start', 'prompt');
+            showCurrentContactStep();
+        }
+
+        function showCurrentContactStep() {
+            if (contactStepIndex >= contactSteps.length) return;
+            appendTerminalLine(contactSteps[contactStepIndex].label, 'prompt');
+            terminalInput.focus();
+        }
+
+        function openContactTerminal() {
+            contactTerminal.classList.add('active');
+            contactTerminal.setAttribute('aria-hidden', 'false');
+            resetContactTerminal();
+        }
+
+        function closeContactTerminal() {
+            contactTerminal.classList.remove('active');
+            contactTerminal.setAttribute('aria-hidden', 'true');
+            contactSessionActive = false;
+            terminalInput.disabled = false;
+        }
+
+        async function submitContactForm() {
+            contactSessionActive = false;
+            terminalInput.disabled = true;
+            appendTerminalLine('[SENDING] Transmitting payload to server...', 'system');
+
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(contactFormData),
+                });
+
+                if (!response.ok) {
+                    throw new Error('send failed');
+                }
+
+                appendTerminalLine('[SUCCESS] Сообщение отправлено. Спасибо!', 'success');
+                appendTerminalLine('[INFO] Нажмите Esc или красную точку, чтобы закрыть.', 'hint');
+                sendLogsToTelegram('CONTACT_FORM_SENT');
+            } catch {
+                appendTerminalLine('[ERROR] Не удалось отправить. Запустите npm start и попробуйте снова.', 'error');
+                appendTerminalLine('[INFO] Введите retry для повторной отправки или exit для выхода.', 'hint');
+                contactSessionActive = true;
+                terminalInput.disabled = false;
+            }
+        }
+
+        terminalForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const value = terminalInput.value.trim();
+
+            if (value.toLowerCase() === 'exit') {
+                appendTerminalLine('guest@portfolio:~$ exit', 'input-echo');
+                appendTerminalLine('[SYSTEM] Session terminated.', 'system');
+                setTimeout(closeContactTerminal, 400);
+                return;
+            }
+
+            if (value.toLowerCase() === 'retry' && contactFormData.fullName) {
+                appendTerminalLine('guest@portfolio:~$ retry', 'input-echo');
+                await submitContactForm();
+                terminalInput.value = '';
+                return;
+            }
+
+            if (!contactSessionActive) {
+                terminalInput.value = '';
+                return;
+            }
+
+            if (!value) return;
+
+            appendTerminalLine(`guest@portfolio:~$ ${value}`, 'input-echo');
+            terminalInput.value = '';
+
+            const step = contactSteps[contactStepIndex];
+            if (!step.validate(value)) {
+                appendTerminalLine(step.error, 'error');
+                appendTerminalLine(step.label, 'prompt');
+                return;
+            }
+
+            contactFormData[step.key] = value;
+            contactStepIndex++;
+
+            if (contactStepIndex < contactSteps.length) {
+                showCurrentContactStep();
+            } else {
+                await submitContactForm();
+            }
+        });
+
+        contactTerminal.addEventListener('click', (e) => {
+            if (e.target === contactTerminal) closeContactTerminal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && contactTerminal.classList.contains('active')) {
+                closeContactTerminal();
+            }
+        });
+
+        // Логируем первый вход при полной загрузке дерева DOM
+        window.addEventListener('DOMContentLoaded', () => {
+            sendLogsToTelegram("SITE_OPENED");
+        });
+    </script>
+</body>
+</html>

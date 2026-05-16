@@ -1,0 +1,25 @@
+{
+  "name": "shakhzod-portfolio",
+  "version": "1.0.0",
+  "description": "Personal portfolio website with Telegram notifications",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "portfolio",
+    "express",
+    "telegram"
+  ],
+  "author": "Tojiboyev Shakhzod",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0"
+  }
+}
