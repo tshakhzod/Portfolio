@@ -24,8 +24,8 @@
 ### Установка
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/my-portfolio.git
-cd my-portfolio
+git clone https://github.com/tshakhzod/Portfolio.git
+cd Portfolio
 npm install
 ```
 
